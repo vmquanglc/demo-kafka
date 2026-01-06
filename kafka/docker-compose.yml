@@ -1,0 +1,36 @@
+services:
+  kafka:
+    image: apache/kafka:4.1.1
+    container_name: kafka
+    ports:
+      - "9092:9092"    # Expose port chính
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      # LISTENERS - dùng IP/hostname thật của server
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:19092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092  # IP server thật
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
+      # CONTROLLER CONFIG
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:19092
+
+      # DATA DIR
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+
+      CLUSTER_ID: "I8dM8LQjTjWfB9iA1f1Vhg"
+
+      KAFKA_LOG_RETENTION_MS: 2592000000
+
+      # REPLICATION SETTINGS
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+
+    volumes:
+      # - E:/Docker/VolumeMount/kafka/data:/var/lib/kafka/data  # Đường dẫn Linux
+      - ./data:/var/lib/kafka/data  # Đường dẫn Linux
